@@ -1,0 +1,232 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="theme-color" content="#0b0f19" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <title>Petir App</title>
+  <style>
+    /* Reset penuh layar tanpa scrollbar ganda */
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background-color: #0b0f19;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    }
+
+    /* Iframe membungkus penuh layar */
+    .app-frame {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      border: none;
+      background-color: #0b0f19;
+    }
+
+    /* Layar preloader tema Zettbos */
+    .preloader {
+      position: fixed;
+      inset: 0;
+      z-index: 20;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 14px;
+      background: radial-gradient(circle at top, #151b26 0%, #0b0f19 75%);
+      color: #f8fafc;
+      transition: opacity 0.35s ease, visibility 0.35s ease;
+    }
+
+    .preloader.is-hidden {
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+    }
+
+    .spinner {
+      width: 42px;
+      height: 42px;
+      border-radius: 9999px;
+      border: 3px solid rgba(0, 255, 170, 0.18);
+      border-top-color: #00ffaa;
+      box-shadow: 0 0 18px rgba(0, 255, 170, 0.25);
+      animation: spin 0.85s linear infinite;
+    }
+
+    .loading-text {
+      font-size: 13px;
+      letter-spacing: 0.4px;
+      color: #cbd5e1;
+    }
+
+    /* Panel fallback jika koneksi lambat atau gagal muat */
+    .fallback-box {
+      display: none;
+      max-width: 340px;
+      margin: 0 20px;
+      padding: 20px;
+      border-radius: 16px;
+      background: rgba(21, 27, 38, 0.85);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border: 1px solid rgba(0, 255, 170, 0.28);
+      text-align: center;
+      box-shadow: 0 16px 36px rgba(0, 0, 0, 0.45);
+    }
+
+    .fallback-box.is-visible {
+      display: block;
+    }
+
+    .fallback-title {
+      margin: 0 0 8px;
+      font-size: 16px;
+      font-weight: 600;
+      color: #ffffff;
+    }
+
+    .fallback-desc {
+      margin: 0 0 16px;
+      font-size: 13px;
+      line-height: 1.5;
+      color: #94a3b8;
+    }
+
+    .reload-btn {
+      padding: 10px 18px;
+      border: none;
+      border-radius: 10px;
+      background-color: #00ffaa;
+      color: #0b0f19;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: transform 0.18s ease, box-shadow 0.18s ease, background-color 0.18s ease;
+    }
+
+    .reload-btn:hover {
+      background-color: #2effb8;
+      box-shadow: 0 0 16px rgba(0, 255, 170, 0.45);
+      transform: translateY(-1px);
+    }
+
+    .reload-btn:focus-visible {
+      outline: 2px solid #00ffaa;
+      outline-offset: 3px;
+    }
+
+    .reload-btn:active {
+      transform: scale(0.97);
+    }
+
+    @keyframes spin {
+      to {
+        transform: rotate(360deg);
+      }
+    }
+  </style>
+</head>
+<body>
+  <div id="preloader" class="preloader" aria-live="polite">
+    <div id="spinner" class="spinner"></div>
+    <div id="loadingText" class="loading-text">Memuat aplikasi...</div>
+
+    <div id="fallbackBox" class="fallback-box" role="alert">
+      <h2 class="fallback-title">Koneksi agak lambat</h2>
+      <p class="fallback-desc">Halaman aplikasi belum selesai dimuat. Coba muat ulang sekarang ya.</p>
+      <button id="reloadBtn" type="button" class="reload-btn">Muat Ulang</button>
+    </div>
+  </div>
+
+  <iframe
+    id="appFrame"
+    class="app-frame"
+    src="https://script.google.com/macros/s/AKfycbzeSU7PdfYcDheg_8vWuKxhggnEhfeAu6ff2xkVH4LBURzEC3eSuoGF9vHZbw_RLvJh/exec"
+    title="Petir Web App"
+    allow="camera; microphone; geolocation; clipboard-read; clipboard-write; fullscreen"
+    allowfullscreen
+  ></iframe>
+
+  <script>
+    (function () {
+      if (typeof google !== "undefined") {
+        // Mode kompatibilitas lingkungan Google Apps Script / Canvas
+      }
+
+      var iframeEl = document.getElementById("appFrame");
+      var preloaderEl = document.getElementById("preloader");
+      var spinnerEl = document.getElementById("spinner");
+      var loadingTextEl = document.getElementById("loadingText");
+      var fallbackBoxEl = document.getElementById("fallbackBox");
+      var reloadBtnEl = document.getElementById("reloadBtn");
+      var timeoutId = null;
+
+      function hidePreloader() {
+        if (timeoutId) {
+          clearTimeout(timeoutId);
+          timeoutId = null;
+        }
+        if (preloaderEl) {
+          preloaderEl.className = "preloader is-hidden";
+        }
+      }
+
+      function showFallback() {
+        if (spinnerEl) {
+          spinnerEl.style.display = "none";
+        }
+        if (loadingTextEl) {
+          loadingTextEl.style.display = "none";
+        }
+        if (fallbackBoxEl) {
+          fallbackBoxEl.className = "fallback-box is-visible";
+        }
+      }
+
+      function startWatchdog() {
+        if (timeoutId) {
+          clearTimeout(timeoutId);
+        }
+        if (spinnerEl) {
+          spinnerEl.style.display = "block";
+        }
+        if (loadingTextEl) {
+          loadingTextEl.style.display = "block";
+        }
+        if (fallbackBoxEl) {
+          fallbackBoxEl.className = "fallback-box";
+        }
+        preloaderEl.className = "preloader";
+
+        timeoutId = setTimeout(function () {
+          showFallback();
+        }, 15000);
+      }
+
+      if (iframeEl) {
+        iframeEl.onload = function () {
+          hidePreloader();
+        };
+      }
+
+      if (reloadBtnEl) {
+        reloadBtnEl.onclick = function () {
+          startWatchdog();
+          if (iframeEl) {
+            iframeEl.src = iframeEl.src;
+          }
+        };
+      }
+
+      startWatchdog();
+    })();
+  </script>
+</body>
+</html>
