@@ -16,7 +16,7 @@
       height: 100%;
       overflow: hidden;
       background-color: #0b0f19;
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      font-family: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
     }
 
     /* Iframe membungkus penuh layar */
@@ -126,19 +126,21 @@
       transform: scale(0.97);
     }
 
-    /* Overlay Live Cam Top-Level (Bebas Sandbox Iframe Google Apps Script) */
+    /* ========================================================================
+       OVERLAY ABSENSI LIVE CAM 1-LAYAR (OPSI B — BEBAS SANDBOX GOOGLE)
+       Menggabungkan Banner GPS + Info Shift + Live Cam Oval + Tombol Absen
+       ======================================================================== */
     .petir-cam-overlay {
       position: fixed;
       inset: 0;
       z-index: 60;
       display: none;
-      align-items: center;
+      align-items: flex-end;
       justify-content: center;
-      padding: 16px;
-      padding-bottom: max(16px, env(safe-area-inset-bottom));
-      background: rgba(11, 15, 25, 0.82);
-      backdrop-filter: blur(8px);
-      -webkit-backdrop-filter: blur(8px);
+      padding: 0;
+      background: rgba(15, 23, 42, 0.56);
+      backdrop-filter: blur(5px);
+      -webkit-backdrop-filter: blur(5px);
       box-sizing: border-box;
     }
 
@@ -152,17 +154,49 @@
       to { opacity: 1; }
     }
 
+    @keyframes camSheetSlideUp {
+      from { transform: translateY(28px); opacity: 0.92; }
+      to { transform: translateY(0); opacity: 1; }
+    }
+
     .petir-cam-card {
       width: 100%;
-      max-width: 420px;
-      max-height: 92vh;
+      max-width: 460px;
+      max-height: 94vh;
+      max-height: 94dvh;
       overflow-y: auto;
       background: #ffffff;
-      border-radius: 22px;
-      padding: 16px;
-      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.48);
-      border: 1px solid rgba(46, 184, 174, 0.35);
+      border-radius: 24px 24px 0 0;
+      padding: 8px 18px max(18px, env(safe-area-inset-bottom));
+      box-shadow: 0 -10px 40px rgba(0, 0, 0, 0.28);
       box-sizing: border-box;
+      animation: camSheetSlideUp 0.24s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+
+    @media (min-width: 640px) {
+      .petir-cam-overlay {
+        align-items: center;
+        padding: 16px;
+      }
+
+      .petir-cam-card {
+        border-radius: 22px;
+        padding: 18px 20px 20px;
+        box-shadow: 0 24px 60px rgba(0, 0, 0, 0.42);
+        border: 1px solid rgba(46, 184, 174, 0.28);
+      }
+
+      .petir-cam-drag-handle {
+        display: none;
+      }
+    }
+
+    .petir-cam-drag-handle {
+      width: 42px;
+      height: 4px;
+      border-radius: 9999px;
+      background: #bfe0db;
+      margin: 4px auto 12px;
     }
 
     .petir-cam-header {
@@ -175,42 +209,89 @@
 
     .petir-cam-title {
       margin: 0;
-      font-size: 16px;
+      font-size: 17px;
       font-weight: 800;
       color: #0f172a;
-    }
-
-    .petir-cam-sub {
-      margin: 2px 0 0;
-      font-size: 11.5px;
-      color: #64748b;
+      letter-spacing: -0.2px;
     }
 
     .petir-cam-close-btn {
-      width: 36px;
-      height: 36px;
+      width: 34px;
+      height: 34px;
       border-radius: 9999px;
       border: 1px solid #cceae4;
       background: #eef8f6;
       color: #135d57;
-      font-size: 16px;
+      font-size: 15px;
       font-weight: 700;
       display: inline-flex;
       align-items: center;
       justify-content: center;
       cursor: pointer;
       flex-shrink: 0;
+      transition: background 0.15s ease, transform 0.12s ease;
     }
 
     .petir-cam-close-btn:active {
-      transform: scale(0.95);
+      transform: scale(0.94);
     }
 
+    /* Banner GPS Identik dengan modal_presensi.html */
+    .petir-cam-gps-banner {
+      background: #fffbeb;
+      border: 1px solid #fde68a;
+      color: #92400e;
+      border-radius: 12px;
+      padding: 9px 11px;
+      margin-bottom: 9px;
+      font-size: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      transition: background 0.2s ease, border-color 0.2s ease, color 0.2s ease;
+    }
+
+    .petir-cam-gps-text {
+      font-weight: 700;
+      line-height: 1.38;
+      word-break: break-word;
+    }
+
+    .petir-cam-gps-retry {
+      background: #fef2f2;
+      border: 1px solid #fecaca;
+      color: #dc2626;
+      border-radius: 8px;
+      width: 31px;
+      height: 31px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      flex-shrink: 0;
+      padding: 0;
+    }
+
+    /* Banner Info Jadwal Shift Aktif */
+    .petir-cam-shift-banner {
+      display: none;
+      border-radius: 11px;
+      padding: 8px 11px;
+      margin-bottom: 10px;
+      font-size: 11.5px;
+      line-height: 1.42;
+      border: 1px solid #cbd5e1;
+      background: #f8fafc;
+      color: #334155;
+    }
+
+    /* Area Bingkai Live Cam Oval */
     .petir-cam-stage {
       position: relative;
       width: 100%;
-      height: min(52vh, 360px);
-      min-height: 250px;
+      height: min(46vh, 330px);
+      min-height: 220px;
       background: #0d2624;
       border-radius: 16px;
       border: 2px solid #2eb8ae;
@@ -235,15 +316,26 @@
       transform: none;
     }
 
+    .petir-cam-frozen-preview {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: none;
+      z-index: 4;
+      background: #0f172a;
+    }
+
     .petir-cam-hud {
       position: absolute;
-      width: 170px;
-      height: 220px;
-      max-width: 62%;
-      max-height: 76%;
+      width: 162px;
+      height: 210px;
+      max-width: 60%;
+      max-height: 78%;
       border-radius: 50% 50% 46% 46%;
       border: 2px dashed rgba(255, 255, 255, 0.78);
-      box-shadow: 0 0 0 9999px rgba(11, 15, 25, 0.34);
+      box-shadow: 0 0 0 9999px rgba(11, 15, 25, 0.30);
       pointer-events: none;
       display: flex;
       flex-direction: column;
@@ -251,11 +343,12 @@
       justify-content: space-between;
       padding: 12px 0;
       box-sizing: border-box;
+      z-index: 2;
     }
 
     .petir-cam-hud.is-ready {
       border: 3px solid #5eead4;
-      box-shadow: 0 0 18px rgba(94, 234, 212, 0.65), 0 0 0 9999px rgba(11, 15, 25, 0.34);
+      box-shadow: 0 0 18px rgba(94, 234, 212, 0.62), 0 0 0 9999px rgba(11, 15, 25, 0.30);
     }
 
     .petir-cam-scanline {
@@ -267,19 +360,19 @@
     }
 
     @keyframes petirCamScan {
-      0% { transform: translateY(10px); opacity: 0.35; }
-      100% { transform: translateY(155px); opacity: 1; }
+      0% { transform: translateY(8px); opacity: 0.35; }
+      100% { transform: translateY(150px); opacity: 1; }
     }
 
     .petir-cam-pill {
       position: absolute;
-      bottom: 10px;
+      bottom: 9px;
       left: 50%;
       transform: translateX(-50%);
       max-width: 90%;
-      padding: 5px 12px;
+      padding: 4px 12px;
       border-radius: 9999px;
-      background: rgba(15, 23, 42, 0.86);
+      background: rgba(15, 23, 42, 0.84);
       color: #ffffff;
       font-size: 11px;
       font-weight: 600;
@@ -287,6 +380,7 @@
       overflow: hidden;
       text-overflow: ellipsis;
       pointer-events: none;
+      z-index: 6;
     }
 
     .petir-cam-error-box {
@@ -297,10 +391,10 @@
       align-items: center;
       justify-content: center;
       text-align: center;
-      padding: 20px;
+      padding: 18px;
       background: linear-gradient(145deg, #0d2624 0%, #163b38 100%);
       color: #ffffff;
-      z-index: 5;
+      z-index: 8;
       box-sizing: border-box;
     }
 
@@ -317,14 +411,14 @@
 
     .petir-cam-error-desc {
       font-size: 12px;
-      line-height: 1.5;
+      line-height: 1.48;
       color: #cbd5e1;
-      max-width: 290px;
-      margin: 0 0 14px;
+      max-width: 280px;
+      margin: 0 0 13px;
     }
 
     .petir-cam-retry-btn {
-      padding: 10px 18px;
+      padding: 9px 18px;
       border-radius: 10px;
       border: none;
       background: #2eb8ae;
@@ -334,46 +428,57 @@
       cursor: pointer;
     }
 
+    /* Tombol Absen Masuk & Absen Pulang (Langsung di Bawah Live Cam) */
     .petir-cam-actions {
       display: grid;
-      grid-template-columns: 1.6fr 1fr;
+      grid-template-columns: 1fr 1fr;
       gap: 10px;
     }
 
-    .petir-cam-btn-capture {
+    .petir-cam-btn {
       width: 100%;
-      padding: 13px 14px;
+      padding: 13px 10px;
       border: none;
       border-radius: 12px;
-      background: linear-gradient(135deg, #2eb8ae 0%, #177d75 100%);
       color: #ffffff;
       font-size: 13.5px;
-      font-weight: 800;
+      font-weight: 700;
       cursor: pointer;
-      box-shadow: 0 6px 16px rgba(46, 184, 174, 0.3);
-      transition: opacity 0.15s ease, transform 0.12s ease;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      transition: opacity 0.16s ease, transform 0.12s ease, box-shadow 0.16s ease;
     }
 
-    .petir-cam-btn-capture:disabled {
-      opacity: 0.48;
+    .petir-cam-btn-in {
+      background: linear-gradient(135deg, #2eb8ae 0%, #177d75 100%);
+      box-shadow: 0 6px 16px rgba(46, 184, 174, 0.28);
+    }
+
+    .petir-cam-btn-out {
+      background: linear-gradient(135deg, #ef4444, #b91c1c);
+      box-shadow: 0 6px 16px rgba(239, 68, 68, 0.24);
+    }
+
+    .petir-cam-btn:disabled {
+      opacity: 0.52;
       cursor: not-allowed;
       box-shadow: none;
     }
 
-    .petir-cam-btn-capture:active:not(:disabled) {
+    .petir-cam-btn:active:not(:disabled) {
       transform: scale(0.98);
     }
 
-    .petir-cam-btn-cancel {
-      width: 100%;
-      padding: 13px 14px;
-      border-radius: 12px;
-      border: 1px solid #cbd5e1;
-      background: #f8fafc;
-      color: #334155;
-      font-size: 13px;
-      font-weight: 700;
-      cursor: pointer;
+    .petir-cam-btn-spinner {
+      width: 14px;
+      height: 14px;
+      border-radius: 9999px;
+      border: 2px solid rgba(255, 255, 255, 0.35);
+      border-top-color: #ffffff;
+      animation: spin 0.75s linear infinite;
+      flex-shrink: 0;
     }
 
     .petir-cam-fallback-link {
@@ -385,10 +490,49 @@
       background: none;
       border: none;
       padding: 4px 8px;
-      font-size: 11.5px;
+      font-size: 11px;
       color: #177d75;
       text-decoration: underline;
       cursor: pointer;
+    }
+
+    /* Toast Notifikasi Inline di Atas Overlay Live Cam */
+    .petir-cam-toast {
+      position: fixed;
+      top: 16px;
+      left: 50%;
+      transform: translateX(-50%) translateY(-14px);
+      z-index: 80;
+      max-width: calc(100% - 32px);
+      padding: 10px 15px;
+      border-radius: 12px;
+      font-size: 12.5px;
+      font-weight: 700;
+      line-height: 1.4;
+      display: none;
+      align-items: center;
+      gap: 8px;
+      box-shadow: 0 12px 28px rgba(15, 23, 42, 0.28);
+      opacity: 0;
+      transition: opacity 0.2s ease, transform 0.2s ease;
+    }
+
+    .petir-cam-toast.is-visible {
+      display: flex;
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    .petir-cam-toast.is-error {
+      background: #fef2f2;
+      border: 1px solid #fecaca;
+      color: #b91c1c;
+    }
+
+    .petir-cam-toast.is-success {
+      background: #ecfdf5;
+      border: 1px solid #a7f3d0;
+      color: #065f46;
     }
 
     @keyframes spin {
@@ -419,19 +563,37 @@
     allowfullscreen
   ></iframe>
 
-  <!-- Overlay Live Cam Selfie langsung di level top-window Vercel -->
+  <!-- Toast di atas Overlay Live Cam agar error/status dari GAS tetap terlihat -->
+  <div id="petirCamToast" class="petir-cam-toast" role="alert" aria-live="polite"></div>
+
+  <!-- Overlay Absensi Live Cam 1-Layar langsung di level top-window Vercel -->
   <div id="petirCamOverlay" class="petir-cam-overlay" role="dialog" aria-modal="true" aria-labelledby="petirCamTitle">
     <div class="petir-cam-card">
+      <div class="petir-cam-drag-handle" aria-hidden="true"></div>
+
       <div class="petir-cam-header">
-        <div>
-          <h3 id="petirCamTitle" class="petir-cam-title">Live Selfie Absensi</h3>
-          <p class="petir-cam-sub">Posisikan wajah di dalam bingkai oval lalu tekan Ambil Foto</p>
-        </div>
-        <button id="petirCamCloseBtn" type="button" class="petir-cam-close-btn" aria-label="Tutup Kamera">✕</button>
+        <h3 id="petirCamTitle" class="petir-cam-title">Absensi Geofencing GPS</h3>
+        <button id="petirCamCloseBtn" type="button" class="petir-cam-close-btn" aria-label="Tutup">✕</button>
       </div>
 
+      <!-- Banner Status & Lokasi GPS (Sinkron Live dari Google Apps Script) -->
+      <div id="petirCamGpsBanner" class="petir-cam-gps-banner">
+        <div id="petirCamGpsText" class="petir-cam-gps-text">Tunggu sebentar, verifikasi GPS</div>
+        <button id="petirCamGpsRetryBtn" type="button" class="petir-cam-gps-retry" title="Verifikasi Ulang GPS" aria-label="Status Verifikasi GPS">
+          <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="#dc2626" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round">
+            <line x1="18" y1="6" x2="6" y2="18"></line>
+            <line x1="6" y1="6" x2="18" y2="18"></line>
+          </svg>
+        </button>
+      </div>
+
+      <!-- Banner Info Jadwal Shift Aktif (Sinkron Live dari Google Apps Script) -->
+      <div id="petirCamShiftBanner" class="petir-cam-shift-banner"></div>
+
+      <!-- Bingkai Live Cam Oval (Langsung Menyala Otomatis) -->
       <div class="petir-cam-stage">
         <video id="petirCamVideo" class="petir-cam-video" autoplay playsinline webkit-playsinline muted></video>
+        <img id="petirCamFrozenPreview" class="petir-cam-frozen-preview" alt="Pratinjau Selfie Absensi" />
         <div id="petirCamHud" class="petir-cam-hud">
           <div class="petir-cam-scanline"></div>
         </div>
@@ -439,7 +601,7 @@
 
         <div id="petirCamErrorBox" class="petir-cam-error-box" role="alert">
           <div style="font-size: 36px;">📷</div>
-          <div class="petir-cam-error-title">Live Cam Belum Aktif</div>
+          <div id="petirCamErrorTitle" class="petir-cam-error-title">Live Cam Belum Aktif</div>
           <p id="petirCamErrorDesc" class="petir-cam-error-desc">Pastikan izin kamera aktif di browser Anda.</p>
           <button id="petirCamRetryBtn" type="button" class="petir-cam-retry-btn">Coba Lagi</button>
         </div>
@@ -447,13 +609,18 @@
 
       <canvas id="petirCamCanvas" style="display: none;"></canvas>
 
+      <!-- Tombol Absen Masuk & Absen Pulang (1x Tekan Langsung Jepret & Kirim) -->
       <div class="petir-cam-actions">
-        <button id="petirCamCaptureBtn" type="button" class="petir-cam-btn-capture" disabled>📸 Ambil Foto</button>
-        <button id="petirCamCancelBtn" type="button" class="petir-cam-btn-cancel">Batal</button>
+        <button id="petirCamBtnIn" type="button" class="petir-cam-btn petir-cam-btn-in" disabled>
+          <span>Absen Masuk</span>
+        </button>
+        <button id="petirCamBtnOut" type="button" class="petir-cam-btn petir-cam-btn-out" disabled>
+          <span>Absen Pulang</span>
+        </button>
       </div>
 
-      <div class="petir-cam-fallback-link">
-        <button id="petirCamNativeFallbackBtn" type="button">Kamera live bermasalah? Gunakan Kamera Bawaan HP</button>
+      <div id="petirCamFallbackLinkWrap" class="petir-cam-fallback-link">
+        <button id="petirCamNativeFallbackBtn" type="button">Kamera live tidak muncul? Gunakan Kamera Bawaan HP</button>
       </div>
     </div>
   </div>
@@ -533,20 +700,31 @@
       startWatchdog();
 
       /* ----------------------------------------------------------------------
-         2. LIVE CAM BRIDGE TOP-LEVEL (POSTMESSAGE GAS <-> VERCEL v3)
+         2. LIVE CAM BRIDGE TOP-LEVEL TERPADU (OPSI B — v5)
          ---------------------------------------------------------------------- */
+      var BRIDGE_VERSION = "v5";
+
       var camOverlay = document.getElementById("petirCamOverlay");
+      var camTitleEl = document.getElementById("petirCamTitle");
+      var camGpsBanner = document.getElementById("petirCamGpsBanner");
+      var camGpsText = document.getElementById("petirCamGpsText");
+      var camGpsRetryBtn = document.getElementById("petirCamGpsRetryBtn");
+      var camShiftBanner = document.getElementById("petirCamShiftBanner");
       var camVideo = document.getElementById("petirCamVideo");
+      var camFrozenPreview = document.getElementById("petirCamFrozenPreview");
       var camHud = document.getElementById("petirCamHud");
       var camStatusPill = document.getElementById("petirCamStatusPill");
       var camErrorBox = document.getElementById("petirCamErrorBox");
+      var camErrorTitle = document.getElementById("petirCamErrorTitle");
       var camErrorDesc = document.getElementById("petirCamErrorDesc");
       var camCanvas = document.getElementById("petirCamCanvas");
-      var camCaptureBtn = document.getElementById("petirCamCaptureBtn");
-      var camCancelBtn = document.getElementById("petirCamCancelBtn");
+      var camBtnIn = document.getElementById("petirCamBtnIn");
+      var camBtnOut = document.getElementById("petirCamBtnOut");
       var camCloseBtn = document.getElementById("petirCamCloseBtn");
       var camRetryBtn = document.getElementById("petirCamRetryBtn");
+      var camFallbackLinkWrap = document.getElementById("petirCamFallbackLinkWrap");
       var camNativeFallbackBtn = document.getElementById("petirCamNativeFallbackBtn");
+      var camToastEl = document.getElementById("petirCamToast");
 
       var activeStream = null;
       var activeTargetSource = null;
@@ -554,9 +732,59 @@
       var camAttemptSeq = 0;
       var camTimeoutTimer = null;
       var isFrontCamera = true;
-      var camErrorTitle = camErrorBox ? camErrorBox.querySelector(".petir-cam-error-title") : null;
+      var isCamFrameReady = false;
+      var isCamErrored = false;
+      var isSubmitting = false;
+      var submittingAction = null;
+      var submitWatchdogTimer = null;
+      var submitSeq = 0;
+      var toastTimer = null;
       var hostReadyTimer = null;
       var hostReadyAttempts = 0;
+
+      // State terakhir yang disinkronkan dari Google Apps Script
+      var serverState = {
+        gpsState: "checking",
+        gpsText: "Tunggu sebentar, verifikasi GPS",
+        shiftBannerVisible: false,
+        shiftBannerBg: "#f8fafc",
+        shiftBannerBorder: "#cbd5e1",
+        shiftBannerColor: "#334155",
+        shiftBannerHtml: "",
+        btnInEnabled: false,
+        btnInLabel: "Cek Jadwal...",
+        btnOutEnabled: false,
+        btnOutLabel: "Absen Pulang"
+      };
+
+      function showOverlayToast(message, type) {
+        if (!camToastEl || !message) return;
+        if (toastTimer) {
+          clearTimeout(toastTimer);
+          toastTimer = null;
+        }
+        var icon = (type === "success") ? "✅" : "⚠️";
+        camToastEl.className = "petir-cam-toast is-visible " + (type === "success" ? "is-success" : "is-error");
+        camToastEl.textContent = icon + " " + String(message);
+
+        toastTimer = setTimeout(function () {
+          camToastEl.className = "petir-cam-toast";
+        }, 3800);
+      }
+
+      // Sanitasi ringan agar hanya tag <strong> dan <br> dari banner shift GAS yang diizinkan
+      function setSafeShiftBannerHtml(el, rawHtml) {
+        if (!el) return;
+        var clean = String(rawHtml || "");
+        var escaped = clean
+          .replace(/&/g, "&amp;")
+          .replace(/</g, "&lt;")
+          .replace(/>/g, "&gt;")
+          .replace(/&lt;strong&gt;/gi, "<strong>")
+          .replace(/&lt;\/strong&gt;/gi, "</strong>")
+          .replace(/&lt;br\s*\/?&gt;/gi, "<br>");
+        el.innerHTML = escaped;
+      }
 
       // Validasi asal pesan dari rantai nested iframe aplikasi GAS maupun domain resmi Google
       function isFromAppIframe(sourceWin) {
@@ -598,21 +826,6 @@
         return false;
       }
 
-      function replyToGas(messageObj, explicitSource) {
-        var sentTarget = explicitSource || activeTargetSource;
-        if (sentTarget && typeof sentTarget.postMessage === "function") {
-          try {
-            sentTarget.postMessage(messageObj, "*");
-          } catch (err) {
-            // Abaikan jika iframe sudah berganti/dimuat ulang
-          }
-        }
-        // Broadcast rekursif ke rantai nested iframe GAS (script.google.com -> sandboxFrame -> userHtmlFrame)
-        if (iframeEl && iframeEl.contentWindow) {
-          postMessageDeep(iframeEl.contentWindow, messageObj, 0);
-        }
-      }
-
       function postMessageDeep(win, messageObj, depth) {
         if (!win || depth > 4) return;
         try {
@@ -624,6 +837,18 @@
             postMessageDeep(win.frames[i], messageObj, depth + 1);
           }
         } catch (err2) {}
+      }
+
+      function replyToGas(messageObj, explicitSource) {
+        var sentTarget = explicitSource || activeTargetSource;
+        if (sentTarget && typeof sentTarget.postMessage === "function") {
+          try {
+            sentTarget.postMessage(messageObj, "*");
+          } catch (err) {}
+        }
+        if (iframeEl && iframeEl.contentWindow) {
+          postMessageDeep(iframeEl.contentWindow, messageObj, 0);
+        }
       }
 
       function stopHostReadyPing() {
@@ -638,11 +863,10 @@
         postMessageDeep(iframeEl.contentWindow, {
           type: "PETIR_CAM_HOST_READY",
           supported: true,
-          bridgeVersion: "v4"
+          bridgeVersion: BRIDGE_VERSION
         }, 0);
       }
 
-      // Dorong sinyal siap dari Vercel -> GAS agar tidak hanya bergantung pada PING satu arah
       function startHostReadyPing() {
         stopHostReadyPing();
         hostReadyAttempts = 0;
@@ -663,8 +887,172 @@
         });
       }
 
+      /* ----------------------------------------------------------------------
+         3. RENDER UI BANNER GPS, SHIFT & TOMBOL ABSEN MASUK / PULANG
+         ---------------------------------------------------------------------- */
+      function setGpsIcon(isVerified) {
+        if (!camGpsRetryBtn) return;
+        if (isVerified) {
+          camGpsRetryBtn.style.background = "#ecfdf5";
+          camGpsRetryBtn.style.borderColor = "#a7f3d0";
+          camGpsRetryBtn.style.color = "#059669";
+          camGpsRetryBtn.title = "GPS Terverifikasi (Ketuk untuk perbarui)";
+          camGpsRetryBtn.innerHTML =
+            '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="#059669" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round">' +
+            '<polyline points="20 6 9 17 4 12"></polyline>' +
+            '</svg>';
+        } else {
+          camGpsRetryBtn.style.background = "#fef2f2";
+          camGpsRetryBtn.style.borderColor = "#fecaca";
+          camGpsRetryBtn.style.color = "#dc2626";
+          camGpsRetryBtn.title = "GPS Belum Terkunci (Ketuk untuk cek ulang)";
+          camGpsRetryBtn.innerHTML =
+            '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="#dc2626" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round">' +
+            '<line x1="18" y1="6" x2="6" y2="18"></line>' +
+            '<line x1="6" y1="6" x2="18" y2="18"></line>' +
+            '</svg>';
+        }
+      }
+
+      function renderGpsBannerFromState() {
+        if (!camGpsBanner || !camGpsText) return;
+        var st = serverState.gpsState || "checking";
+        camGpsText.textContent = serverState.gpsText || "Tunggu sebentar, verifikasi GPS";
+
+        if (st === "valid") {
+          camGpsBanner.style.background = "#ecfdf5";
+          camGpsBanner.style.borderColor = "#a7f3d0";
+          camGpsBanner.style.color = "#065f46";
+          setGpsIcon(true);
+        } else if (st === "warning") {
+          camGpsBanner.style.background = "#fffbeb";
+          camGpsBanner.style.borderColor = "#f59e0b";
+          camGpsBanner.style.color = "#92400e";
+          setGpsIcon(true);
+        } else if (st === "error") {
+          camGpsBanner.style.background = "#fef2f2";
+          camGpsBanner.style.borderColor = "#fecaca";
+          camGpsBanner.style.color = "#b91c1c";
+          setGpsIcon(false);
+        } else {
+          camGpsBanner.style.background = "#fffbeb";
+          camGpsBanner.style.borderColor = "#fde68a";
+          camGpsBanner.style.color = "#92400e";
+          setGpsIcon(false);
+        }
+      }
+
+      function renderShiftBannerFromState() {
+        if (!camShiftBanner) return;
+        if (!serverState.shiftBannerVisible || !serverState.shiftBannerHtml) {
+          camShiftBanner.style.display = "none";
+          return;
+        }
+        camShiftBanner.style.display = "block";
+        camShiftBanner.style.background = serverState.shiftBannerBg || "#f8fafc";
+        camShiftBanner.style.borderColor = serverState.shiftBannerBorder || "#cbd5e1";
+        camShiftBanner.style.color = serverState.shiftBannerColor || "#334155";
+        setSafeShiftBannerHtml(camShiftBanner, serverState.shiftBannerHtml);
+      }
+
+      function setButtonText(btn, label, showSpinner) {
+        if (!btn) return;
+        btn.innerHTML = "";
+        if (showSpinner) {
+          var sp = document.createElement("span");
+          sp.className = "petir-cam-btn-spinner";
+          btn.appendChild(sp);
+        }
+        var txt = document.createElement("span");
+        txt.textContent = label;
+        btn.appendChild(txt);
+      }
+
+      function refreshOverlayButtons() {
+        if (!camBtnIn || !camBtnOut) return;
+
+        // Mode uji cepat (?camtest=1)
+        if (activeRequestId === "camtest") {
+          camBtnIn.disabled = !isCamFrameReady || isCamErrored;
+          setButtonText(camBtnIn, "📸 Tes Ambil Foto", false);
+          camBtnOut.disabled = false;
+          setButtonText(camBtnOut, "Tutup Tes", false);
+          return;
+        }
+
+        if (isSubmitting) {
+          camBtnIn.disabled = true;
+          camBtnOut.disabled = true;
+          setButtonText(
+            camBtnIn,
+            submittingAction === "IN" ? "Mencatat Masuk..." : (serverState.btnInLabel || "Absen Masuk"),
+            submittingAction === "IN"
+          );
+          setButtonText(
+            camBtnOut,
+            submittingAction === "OUT" ? "Mencatat Pulang..." : (serverState.btnOutLabel || "Absen Pulang"),
+            submittingAction === "OUT"
+          );
+          return;
+        }
+
+        var inAllowed = !!serverState.btnInEnabled;
+        var outAllowed = !!serverState.btnOutEnabled;
+        var inLabel = serverState.btnInLabel || "Absen Masuk";
+        var outLabel = serverState.btnOutLabel || "Absen Pulang";
+
+        // Pastikan tombol absen baru aktif setelah video live cam benar-benar siap
+        if ((inAllowed || outAllowed) && !isCamFrameReady) {
+          camBtnIn.disabled = true;
+          camBtnOut.disabled = true;
+          if (isCamErrored) {
+            setButtonText(camBtnIn, inAllowed ? "Kamera Belum Aktif" : inLabel, false);
+            setButtonText(camBtnOut, outAllowed ? "Kamera Belum Aktif" : outLabel, false);
+          } else {
+            setButtonText(camBtnIn, inAllowed ? "Menyiapkan Kamera..." : inLabel, false);
+            setButtonText(camBtnOut, outAllowed ? "Menyiapkan Kamera..." : outLabel, false);
+          }
+          return;
+        }
+
+        camBtnIn.disabled = !inAllowed;
+        camBtnOut.disabled = !outAllowed;
+        setButtonText(camBtnIn, inLabel, false);
+        setButtonText(camBtnOut, outLabel, false);
+      }
+
+      function applyServerState(incoming) {
+        if (!incoming || typeof incoming !== "object") return;
+        if (incoming.gpsState !== undefined) serverState.gpsState = incoming.gpsState;
+        if (incoming.gpsText !== undefined) serverState.gpsText = incoming.gpsText;
+        if (incoming.shiftBannerVisible !== undefined) serverState.shiftBannerVisible = !!incoming.shiftBannerVisible;
+        if (incoming.shiftBannerBg !== undefined) serverState.shiftBannerBg = incoming.shiftBannerBg;
+        if (incoming.shiftBannerBorder !== undefined) serverState.shiftBannerBorder = incoming.shiftBannerBorder;
+        if (incoming.shiftBannerColor !== undefined) serverState.shiftBannerColor = incoming.shiftBannerColor;
+        if (incoming.shiftBannerHtml !== undefined) serverState.shiftBannerHtml = incoming.shiftBannerHtml;
+        if (incoming.btnInEnabled !== undefined) serverState.btnInEnabled = !!incoming.btnInEnabled;
+        if (incoming.btnInLabel !== undefined) serverState.btnInLabel = incoming.btnInLabel;
+        if (incoming.btnOutEnabled !== undefined) serverState.btnOutEnabled = !!incoming.btnOutEnabled;
+        if (incoming.btnOutLabel !== undefined) serverState.btnOutLabel = incoming.btnOutLabel;
+
+        renderGpsBannerFromState();
+        renderShiftBannerFromState();
+        refreshOverlayButtons();
+      }
+
+      /* ----------------------------------------------------------------------
+         4. KONTROL KAMERA DEPAN LIVE & PENGAMBILAN FOTO 1X TEKAN
+         ---------------------------------------------------------------------- */
+      function clearSubmitWatchdog() {
+        if (submitWatchdogTimer) {
+          clearTimeout(submitWatchdogTimer);
+          submitWatchdogTimer = null;
+        }
+      }
+
       function stopActiveStream() {
         camAttemptSeq++;
+        isCamFrameReady = false;
         if (camTimeoutTimer) {
           clearTimeout(camTimeoutTimer);
           camTimeoutTimer = null;
@@ -691,6 +1079,11 @@
 
       function setOverlayError(messageText) {
         stopActiveStream();
+        isCamErrored = true;
+        if (camFrozenPreview) {
+          camFrozenPreview.style.display = "none";
+          camFrozenPreview.removeAttribute("src");
+        }
         if (camHud) {
           camHud.style.display = "none";
           camHud.classList.remove("is-ready");
@@ -698,8 +1091,9 @@
         if (camStatusPill) {
           camStatusPill.style.display = "none";
         }
-        if (camCaptureBtn) {
-          camCaptureBtn.disabled = true;
+        if (camErrorTitle) {
+          camErrorTitle.textContent = "Live Cam Belum Aktif";
+          camErrorTitle.style.color = "#5eead4";
         }
         if (camErrorDesc) {
           camErrorDesc.textContent = messageText || "Live Cam gagal dibuka. Periksa izin Kamera browser lalu ketuk Coba Lagi.";
@@ -707,6 +1101,7 @@
         if (camErrorBox) {
           camErrorBox.classList.add("is-visible");
         }
+        refreshOverlayButtons();
       }
 
       function getFriendlyCamError(err) {
@@ -727,10 +1122,12 @@
         stopActiveStream();
         var attemptId = ++camAttemptSeq;
         isFrontCamera = true;
+        isCamErrored = false;
+        isCamFrameReady = false;
 
-        if (camErrorTitle) {
-          camErrorTitle.textContent = "Live Cam Belum Aktif";
-          camErrorTitle.style.color = "#5eead4";
+        if (camFrozenPreview) {
+          camFrozenPreview.style.display = "none";
+          camFrozenPreview.removeAttribute("src");
         }
         if (camErrorBox) camErrorBox.classList.remove("is-visible");
         if (camHud) {
@@ -741,7 +1138,6 @@
           camStatusPill.style.display = "block";
           camStatusPill.textContent = "Menyiapkan kamera depan...";
         }
-        if (camCaptureBtn) camCaptureBtn.disabled = true;
         if (camVideo) {
           camVideo.classList.remove("is-unmirrored");
           camVideo.setAttribute("autoplay", "");
@@ -752,13 +1148,13 @@
           camVideo.defaultMuted = true;
           camVideo.muted = true;
         }
+        refreshOverlayButtons();
 
         if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
           setOverlayError("Browser perangkat ini tidak mendukung akses Live Cam langsung. Gunakan Kamera Bawaan HP di bawah.");
           return;
         }
 
-        // Batas waktu 12 detik agar memberi cukup waktu saat pengguna menekan "Izinkan"
         camTimeoutTimer = setTimeout(function () {
           if (attemptId === camAttemptSeq && (!camVideo || !camVideo.srcObject || camVideo.videoWidth === 0)) {
             setOverlayError("Kamera membutuhkan waktu lebih lama untuk aktif. Pastikan izin Kamera sudah disetujui lalu ketuk Coba Lagi.");
@@ -800,9 +1196,15 @@
             if (isReadyDone || attemptId !== camAttemptSeq) return;
             if (!camVideo.videoWidth) return;
             isReadyDone = true;
+            isCamFrameReady = true;
+            isCamErrored = false;
             if (camHud) camHud.classList.add("is-ready");
-            if (camStatusPill) camStatusPill.textContent = "Kamera siap — Tekan Ambil Foto";
-            if (camCaptureBtn) camCaptureBtn.disabled = false;
+            if (camStatusPill) {
+              camStatusPill.textContent = (activeRequestId === "camtest")
+                ? "Kamera siap — Tekan Tes Ambil Foto"
+                : "Kamera siap — Tekan Absen";
+            }
+            refreshOverlayButtons();
           };
 
           var tryPlay = function () {
@@ -835,7 +1237,6 @@
 
           tryPlay();
 
-          // Pengaman apabila video stream terbuka namun frame belum muncul
           camTimeoutTimer = setTimeout(function () {
             if (attemptId !== camAttemptSeq || isReadyDone) return;
             if (camVideo.videoWidth > 0) {
@@ -862,7 +1263,6 @@
               setOverlayError(getFriendlyCamError(err));
               return;
             }
-            // Fallback ke constraint umum jika kamera depan spesifik tidak tersedia
             navigator.mediaDevices.getUserMedia({ video: true, audio: false })
               .then(onStreamReady)
               .catch(function (err2) {
@@ -872,26 +1272,9 @@
           });
       }
 
-      function closeCameraOverlay(sendCancelEvent) {
-        var reqId = activeRequestId;
-        var src = activeTargetSource;
-        stopActiveStream();
-        if (camOverlay) camOverlay.classList.remove("is-open");
-        activeRequestId = null;
-        activeTargetSource = null;
-
-        if (sendCancelEvent && src) {
-          replyToGas({
-            type: "PETIR_CAM_CANCEL",
-            requestId: reqId
-          }, src);
-        }
-      }
-
-      function captureAndSendSelfie() {
+      function captureCurrentVideoDataUrl() {
         if (!camVideo || !camVideo.videoWidth || !camVideo.videoHeight) {
-          setOverlayError("Frame kamera belum siap. Ketuk Coba Lagi.");
-          return;
+          return null;
         }
 
         var maxDim = 540;
@@ -924,53 +1307,140 @@
           ctx.drawImage(camVideo, 0, 0, targetW, targetH);
         }
 
-        var dataUrl = camCanvas.toDataURL("image/jpeg", 0.85);
+        return {
+          dataUrl: camCanvas.toDataURL("image/jpeg", 0.85),
+          width: targetW,
+          height: targetH
+        };
+      }
+
+      function closeCameraOverlay(sendCancelEvent) {
+        clearSubmitWatchdog();
+        isSubmitting = false;
+        submittingAction = null;
         var reqId = activeRequestId;
         var src = activeTargetSource;
 
-        // Jika dibuka dari mode uji langsung (?camtest=1), tampilkan konfirmasi sukses tanpa menutup
-        if (!src && reqId === "camtest") {
+        stopActiveStream();
+        if (camFrozenPreview) {
+          camFrozenPreview.style.display = "none";
+          camFrozenPreview.removeAttribute("src");
+        }
+        if (camOverlay) camOverlay.classList.remove("is-open");
+        activeRequestId = null;
+        activeTargetSource = null;
+
+        if (sendCancelEvent && src) {
+          replyToGas({
+            type: "PETIR_CAM_CANCEL",
+            requestId: reqId
+          }, src);
+        }
+      }
+
+      function handleOverlayActionClick(actionType) {
+        // Mode uji cepat (?camtest=1)
+        if (activeRequestId === "camtest") {
+          if (actionType === "OUT") {
+            closeCameraOverlay(false);
+            return;
+          }
+          var testShot = captureCurrentVideoDataUrl();
+          if (!testShot) {
+            setOverlayError("Frame kamera belum siap. Ketuk Coba Lagi.");
+            return;
+          }
           stopActiveStream();
           if (camHud) {
             camHud.style.display = "none";
             camHud.classList.remove("is-ready");
           }
           if (camStatusPill) camStatusPill.style.display = "none";
-          if (camCaptureBtn) camCaptureBtn.disabled = true;
           if (camErrorTitle) {
             camErrorTitle.textContent = "Test Live Cam Berhasil ✓";
             camErrorTitle.style.color = "#4ade80";
           }
           if (camErrorDesc) {
-            camErrorDesc.textContent = "Kamera depan aktif normal di Vercel v4 (" + targetW + "x" + targetH + "). Tutup tab ini lalu buka ulang aplikasi utama.";
+            camErrorDesc.textContent = "Kamera depan aktif normal (" + testShot.width + "x" + testShot.height + "). Tutup tab ini lalu buka ulang aplikasi utama.";
           }
           if (camErrorBox) camErrorBox.classList.add("is-visible");
+          refreshOverlayButtons();
           return;
         }
 
-        stopActiveStream();
-        if (camOverlay) camOverlay.classList.remove("is-open");
-        activeRequestId = null;
-        activeTargetSource = null;
+        if (isSubmitting) return;
+        if (actionType === "IN" && !serverState.btnInEnabled) return;
+        if (actionType === "OUT" && !serverState.btnOutEnabled) return;
+
+        var shot = captureCurrentVideoDataUrl();
+        if (!shot) {
+          showOverlayToast("Frame kamera belum siap, tunggu sebentar lalu coba lagi.", "error");
+          return;
+        }
+
+        // Bekukan frame selfie yang baru dijepret & kirim langsung ke Google Apps Script
+        isSubmitting = true;
+        submittingAction = actionType;
+        var submitId = "sub_" + Date.now() + "_" + (++submitSeq);
+
+        if (camFrozenPreview) {
+          camFrozenPreview.src = shot.dataUrl;
+          camFrozenPreview.style.display = "block";
+        }
+        if (camStatusPill) {
+          camStatusPill.style.display = "block";
+          camStatusPill.textContent = "Memproses foto & OCR GPS...";
+        }
+        refreshOverlayButtons();
+
+        clearSubmitWatchdog();
+        submitWatchdogTimer = setTimeout(function () {
+          if (!isSubmitting) return;
+          isSubmitting = false;
+          submittingAction = null;
+          if (camFrozenPreview) {
+            camFrozenPreview.style.display = "none";
+            camFrozenPreview.removeAttribute("src");
+          }
+          if (camStatusPill) {
+            camStatusPill.textContent = "Kamera siap — Tekan Absen";
+          }
+          refreshOverlayButtons();
+          showOverlayToast("Proses terlalu lama, silakan coba tekan tombol Absen kembali.", "error");
+        }, 25000);
 
         replyToGas({
-          type: "PETIR_CAM_RESULT",
-          requestId: reqId,
-          dataUrl: dataUrl
-        }, src);
+          type: "PETIR_CAM_SUBMIT",
+          requestId: activeRequestId,
+          submitId: submitId,
+          actionType: actionType,
+          dataUrl: shot.dataUrl
+        }, activeTargetSource);
       }
 
-      if (camCaptureBtn) {
-        camCaptureBtn.onclick = captureAndSendSelfie;
+      if (camBtnIn) {
+        camBtnIn.onclick = function () {
+          handleOverlayActionClick("IN");
+        };
       }
-      if (camCancelBtn) {
-        camCancelBtn.onclick = function () {
-          closeCameraOverlay(true);
+      if (camBtnOut) {
+        camBtnOut.onclick = function () {
+          handleOverlayActionClick("OUT");
         };
       }
       if (camCloseBtn) {
         camCloseBtn.onclick = function () {
+          if (isSubmitting) return;
           closeCameraOverlay(true);
+        };
+      }
+      if (camGpsRetryBtn) {
+        camGpsRetryBtn.onclick = function () {
+          if (isSubmitting || activeRequestId === "camtest") return;
+          replyToGas({
+            type: "PETIR_CAM_RECHECK_GPS",
+            requestId: activeRequestId
+          }, activeTargetSource);
         };
       }
       if (camRetryBtn) {
@@ -978,6 +1448,7 @@
       }
       if (camNativeFallbackBtn) {
         camNativeFallbackBtn.onclick = function () {
+          if (isSubmitting) return;
           var reqId = activeRequestId;
           var src = activeTargetSource;
           stopActiveStream();
@@ -999,14 +1470,14 @@
       }
       if (camOverlay) {
         camOverlay.onclick = function (evt) {
-          if (evt.target === camOverlay) {
+          if (evt.target === camOverlay && !isSubmitting) {
             closeCameraOverlay(true);
           }
         };
       }
 
       window.addEventListener("keydown", function (evt) {
-        if (evt.key === "Escape" && camOverlay && camOverlay.classList.contains("is-open")) {
+        if (evt.key === "Escape" && !isSubmitting && camOverlay && camOverlay.classList.contains("is-open")) {
           closeCameraOverlay(true);
         }
       });
@@ -1015,7 +1486,9 @@
         stopActiveStream();
       });
 
-      // Listener pesan dari Google Apps Script di dalam nested iframe
+      /* ----------------------------------------------------------------------
+         5. LISTENER PESAN DARI GOOGLE APPS SCRIPT (NESTED IFRAME)
+         ---------------------------------------------------------------------- */
       window.addEventListener("message", function (event) {
         var data = event.data;
         if (!data || typeof data !== "object" || !data.type) return;
@@ -1042,7 +1515,7 @@
           replyToGas({
             type: "PETIR_CAM_PONG",
             supported: true,
-            bridgeVersion: "v4",
+            bridgeVersion: BRIDGE_VERSION,
             debugOrigin: event.origin || "empty"
           }, event.source);
           return;
@@ -1050,10 +1523,65 @@
 
         if (data.type === "PETIR_CAM_OPEN") {
           stopHostReadyPing();
+          clearSubmitWatchdog();
+          isSubmitting = false;
+          submittingAction = null;
           activeTargetSource = event.source;
           activeRequestId = data.requestId || ("cam_" + Date.now());
+
+          if (camTitleEl) camTitleEl.textContent = "Absensi Geofencing GPS";
+          if (camGpsBanner) camGpsBanner.style.display = "flex";
+          if (camFallbackLinkWrap) camFallbackLinkWrap.style.display = "block";
+
+          if (data.initialState) {
+            applyServerState(data.initialState);
+          } else {
+            renderGpsBannerFromState();
+            renderShiftBannerFromState();
+          }
+
           if (camOverlay) camOverlay.classList.add("is-open");
           startTopLevelCamera();
+          return;
+        }
+
+        if (data.type === "PETIR_CAM_STATE_SYNC") {
+          if (data.state) {
+            applyServerState(data.state);
+          }
+          return;
+        }
+
+        if (data.type === "PETIR_CAM_SUBMIT_DONE") {
+          clearSubmitWatchdog();
+          isSubmitting = false;
+          submittingAction = null;
+
+          if (data.success) {
+            closeCameraOverlay(false);
+            return;
+          }
+
+          // Jika gagal validasi / gagal simpan, aktifkan kembali Live Cam & tampilkan pesan
+          if (camFrozenPreview) {
+            camFrozenPreview.style.display = "none";
+            camFrozenPreview.removeAttribute("src");
+          }
+          if (camStatusPill) {
+            camStatusPill.style.display = "block";
+            camStatusPill.textContent = "Kamera siap — Tekan Absen";
+          }
+          refreshOverlayButtons();
+          if (data.message) {
+            showOverlayToast(data.message, "error");
+          }
+          return;
+        }
+
+        if (data.type === "PETIR_CAM_TOAST") {
+          if (data.message) {
+            showOverlayToast(data.message, data.toastType || "error");
+          }
           return;
         }
 
@@ -1064,7 +1592,7 @@
         }
       }, false);
 
-      // Mode uji cepat 5 detik: buka https://petir-iota.vercel.app/?camtest=1
+      // Mode uji cepat: buka https://petir-iota.vercel.app/?camtest=1
       function checkCamTestMode() {
         try {
           var qs = window.location.search || "";
@@ -1072,6 +1600,10 @@
             hidePreloader();
             activeTargetSource = null;
             activeRequestId = "camtest";
+            if (camTitleEl) camTitleEl.textContent = "Uji Live Selfie Absensi";
+            if (camGpsBanner) camGpsBanner.style.display = "none";
+            if (camShiftBanner) camShiftBanner.style.display = "none";
+            if (camFallbackLinkWrap) camFallbackLinkWrap.style.display = "none";
             if (camOverlay) camOverlay.classList.add("is-open");
             startTopLevelCamera();
           }
