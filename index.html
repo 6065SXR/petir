@@ -128,7 +128,7 @@
 
     /* ========================================================================
        OVERLAY ABSENSI LIVE CAM 1-LAYAR (OPSI B — BEBAS SANDBOX GOOGLE)
-       Menggabungkan Banner GPS + Info Shift + Live Cam Oval + Tombol Absen
+       Menggabungkan Banner GPS + Live Cam Oval + Tombol Absen Masuk/Pulang
        ======================================================================== */
     .petir-cam-overlay {
       position: fixed;
@@ -243,7 +243,7 @@
       color: #92400e;
       border-radius: 12px;
       padding: 9px 11px;
-      margin-bottom: 9px;
+      margin-bottom: 10px;
       font-size: 12px;
       display: flex;
       align-items: center;
@@ -271,19 +271,6 @@
       cursor: pointer;
       flex-shrink: 0;
       padding: 0;
-    }
-
-    /* Banner Info Jadwal Shift Aktif */
-    .petir-cam-shift-banner {
-      display: none;
-      border-radius: 11px;
-      padding: 8px 11px;
-      margin-bottom: 10px;
-      font-size: 11.5px;
-      line-height: 1.42;
-      border: 1px solid #cbd5e1;
-      background: #f8fafc;
-      color: #334155;
     }
 
     /* Area Bingkai Live Cam Oval */
@@ -587,9 +574,6 @@
         </button>
       </div>
 
-      <!-- Banner Info Jadwal Shift Aktif (Sinkron Live dari Google Apps Script) -->
-      <div id="petirCamShiftBanner" class="petir-cam-shift-banner"></div>
-
       <!-- Bingkai Live Cam Oval (Langsung Menyala Otomatis) -->
       <div class="petir-cam-stage">
         <video id="petirCamVideo" class="petir-cam-video" autoplay playsinline webkit-playsinline muted></video>
@@ -709,7 +693,6 @@
       var camGpsBanner = document.getElementById("petirCamGpsBanner");
       var camGpsText = document.getElementById("petirCamGpsText");
       var camGpsRetryBtn = document.getElementById("petirCamGpsRetryBtn");
-      var camShiftBanner = document.getElementById("petirCamShiftBanner");
       var camVideo = document.getElementById("petirCamVideo");
       var camFrozenPreview = document.getElementById("petirCamFrozenPreview");
       var camHud = document.getElementById("petirCamHud");
@@ -746,11 +729,6 @@
       var serverState = {
         gpsState: "checking",
         gpsText: "Tunggu sebentar, verifikasi GPS",
-        shiftBannerVisible: false,
-        shiftBannerBg: "#f8fafc",
-        shiftBannerBorder: "#cbd5e1",
-        shiftBannerColor: "#334155",
-        shiftBannerHtml: "",
         btnInEnabled: false,
         btnInLabel: "Cek Jadwal...",
         btnOutEnabled: false,
@@ -770,20 +748,6 @@
         toastTimer = setTimeout(function () {
           camToastEl.className = "petir-cam-toast";
         }, 3800);
-      }
-
-      // Sanitasi ringan agar hanya tag <strong> dan <br> dari banner shift GAS yang diizinkan
-      function setSafeShiftBannerHtml(el, rawHtml) {
-        if (!el) return;
-        var clean = String(rawHtml || "");
-        var escaped = clean
-          .replace(/&/g, "&amp;")
-          .replace(/</g, "&lt;")
-          .replace(/>/g, "&gt;")
-          .replace(/&lt;strong&gt;/gi, "<strong>")
-          .replace(/&lt;\/strong&gt;/gi, "</strong>")
-          .replace(/&lt;br\s*\/?&gt;/gi, "<br>");
-        el.innerHTML = escaped;
       }
 
       // Validasi asal pesan dari rantai nested iframe aplikasi GAS maupun domain resmi Google
@@ -888,7 +852,7 @@
       }
 
       /* ----------------------------------------------------------------------
-         3. RENDER UI BANNER GPS, SHIFT & TOMBOL ABSEN MASUK / PULANG
+         3. RENDER UI BANNER GPS & TOMBOL ABSEN MASUK / PULANG
          ---------------------------------------------------------------------- */
       function setGpsIcon(isVerified) {
         if (!camGpsRetryBtn) return;
@@ -940,19 +904,6 @@
           camGpsBanner.style.color = "#92400e";
           setGpsIcon(false);
         }
-      }
-
-      function renderShiftBannerFromState() {
-        if (!camShiftBanner) return;
-        if (!serverState.shiftBannerVisible || !serverState.shiftBannerHtml) {
-          camShiftBanner.style.display = "none";
-          return;
-        }
-        camShiftBanner.style.display = "block";
-        camShiftBanner.style.background = serverState.shiftBannerBg || "#f8fafc";
-        camShiftBanner.style.borderColor = serverState.shiftBannerBorder || "#cbd5e1";
-        camShiftBanner.style.color = serverState.shiftBannerColor || "#334155";
-        setSafeShiftBannerHtml(camShiftBanner, serverState.shiftBannerHtml);
       }
 
       function setButtonText(btn, label, showSpinner) {
@@ -1025,18 +976,12 @@
         if (!incoming || typeof incoming !== "object") return;
         if (incoming.gpsState !== undefined) serverState.gpsState = incoming.gpsState;
         if (incoming.gpsText !== undefined) serverState.gpsText = incoming.gpsText;
-        if (incoming.shiftBannerVisible !== undefined) serverState.shiftBannerVisible = !!incoming.shiftBannerVisible;
-        if (incoming.shiftBannerBg !== undefined) serverState.shiftBannerBg = incoming.shiftBannerBg;
-        if (incoming.shiftBannerBorder !== undefined) serverState.shiftBannerBorder = incoming.shiftBannerBorder;
-        if (incoming.shiftBannerColor !== undefined) serverState.shiftBannerColor = incoming.shiftBannerColor;
-        if (incoming.shiftBannerHtml !== undefined) serverState.shiftBannerHtml = incoming.shiftBannerHtml;
         if (incoming.btnInEnabled !== undefined) serverState.btnInEnabled = !!incoming.btnInEnabled;
         if (incoming.btnInLabel !== undefined) serverState.btnInLabel = incoming.btnInLabel;
         if (incoming.btnOutEnabled !== undefined) serverState.btnOutEnabled = !!incoming.btnOutEnabled;
         if (incoming.btnOutLabel !== undefined) serverState.btnOutLabel = incoming.btnOutLabel;
 
         renderGpsBannerFromState();
-        renderShiftBannerFromState();
         refreshOverlayButtons();
       }
 
@@ -1537,7 +1482,6 @@
             applyServerState(data.initialState);
           } else {
             renderGpsBannerFromState();
-            renderShiftBannerFromState();
           }
 
           if (camOverlay) camOverlay.classList.add("is-open");
@@ -1602,7 +1546,6 @@
             activeRequestId = "camtest";
             if (camTitleEl) camTitleEl.textContent = "Uji Live Selfie Absensi";
             if (camGpsBanner) camGpsBanner.style.display = "none";
-            if (camShiftBanner) camShiftBanner.style.display = "none";
             if (camFallbackLinkWrap) camFallbackLinkWrap.style.display = "none";
             if (camOverlay) camOverlay.classList.add("is-open");
             startTopLevelCamera();
