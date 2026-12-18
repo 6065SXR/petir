@@ -530,6 +530,7 @@
   </style>
 </head>
 <body>
+  <!-- Layar preloader awal -->
   <div id="preloader" class="preloader" aria-live="polite">
     <div id="spinner" class="spinner"></div>
     <div id="loadingText" class="loading-text">Memuat aplikasi...</div>
@@ -541,6 +542,7 @@
     </div>
   </div>
 
+  <!-- Iframe utama Google Apps Script -->
   <iframe
     id="appFrame"
     class="app-frame"
@@ -745,10 +747,101 @@
         camToastEl.className = "petir-cam-toast is-visible " + (type === "success" ? "is-success" : "is-error");
         camToastEl.textContent = icon + " " + String(message);
 
-        // Durasi tampil toast overlay Live Cam (1.5 detik = 1500 ms; ubah angka ini sesuai kebutuhan)
+        // Durasi tampil toast overlay Live Cam (1.4 detik = 1400 ms; ubah angka ini sesuai kebutuhan)
         toastTimer = setTimeout(function () {
           camToastEl.className = "petir-cam-toast";
-        }, 1500);
+        }, 1400);
+      }
+
+      /* ----------------------------------------------------------------------
+         2B. HELPER KEAMANAN & HANDSHAKE BRIDGE (GAS <-> TOP WINDOW VERCEL)
+         Dipulihkan karena tidak ada di file kiriman index (8).html
+         ---------------------------------------------------------------------- */
+      // Validasi origin pengirim agar hanya iframe resmi Google Apps Script yang diterima
+      function isAllowedBridgeSender(event) {
+        if (!event || !event.source || event.source === window) return false;
+        var originStr = event.origin || "";
+        if (!originStr || originStr === "null") return false;
+        try {
+          var parsed = new URL(originStr);
+          if (parsed.protocol !== "https:") return false;
+          var host = (parsed.hostname || "").toLowerCase();
+          var gucSuffix = ".googleusercontent.com";
+          if (
+            host === "script.google.com" ||
+            host === "script.googleusercontent.com" ||
+            host.slice(-gucSuffix.length) === gucSuffix
+          ) {
+            return true;
+          }
+        } catch (err) {
+          return false;
+        }
+        return false;
+      }
+
+      // Kirim pesan balasan postMessage ke frame Google Apps Script pengirim
+      function replyToGas(payload, targetWindow) {
+        if (!payload || typeof payload !== "object") return false;
+        var target = targetWindow || activeTargetSource;
+        if (target && typeof target.postMessage === "function") {
+          try {
+            target.postMessage(payload, "*");
+            return true;
+          } catch (err) {}
+        }
+        return false;
+      }
+
+      // Hentikan interval broadcast kesiapan bridge ke iframe GAS
+      function stopHostReadyPing() {
+        if (hostReadyTimer) {
+          clearInterval(hostReadyTimer);
+          hostReadyTimer = null;
+        }
+        hostReadyAttempts = 0;
+      }
+
+      // Telusuri nested iframe GAS (sandboxFrame -> userHtmlFrame) untuk handshake
+      function broadcastHostReadyToFrames(win, msg, depth) {
+        if (!win || depth > 3) return;
+        try {
+          if (win !== window && typeof win.postMessage === "function") {
+            win.postMessage(msg, "*");
+          }
+        } catch (err) {}
+        try {
+          var len = win.frames ? win.frames.length : 0;
+          for (var i = 0; i < len; i++) {
+            broadcastHostReadyToFrames(win.frames[i], msg, depth + 1);
+          }
+        } catch (err) {}
+      }
+
+      // Mulai sinyal kesiapan host Vercel agar modal_presensi.html langsung mendeteksi bridge v5
+      function startHostReadyPing() {
+        stopHostReadyPing();
+        if (!iframeEl) return;
+
+        var sendReadyOnce = function () {
+          if (!iframeEl || !iframeEl.contentWindow) return;
+          hostReadyAttempts++;
+          broadcastHostReadyToFrames(
+            iframeEl.contentWindow,
+            {
+              type: "PETIR_CAM_HOST_READY",
+              supported: true,
+              bridgeVersion: BRIDGE_VERSION
+            },
+            0
+          );
+          if (hostReadyAttempts >= 20) {
+            stopHostReadyPing();
+          }
+        };
+
+        sendReadyOnce();
+        hostReadyTimer = setInterval(sendReadyOnce, 1000);
       }
 
       if (iframeEl) {
