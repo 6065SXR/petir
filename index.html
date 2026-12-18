@@ -29,7 +29,7 @@
       background-color: #0b0f19;
     }
 
-    /* Layar preloader tema Zettbos */
+    /* Layar preloader penuh dengan latar belakang Particle Network neon */
     .preloader {
       position: fixed;
       inset: 0;
@@ -38,10 +38,10 @@
       flex-direction: column;
       align-items: center;
       justify-content: center;
-      gap: 14px;
-      background: radial-gradient(circle at top, #151b26 0%, #0b0f19 75%);
+      background: radial-gradient(circle at center, #0e1929 0%, #070b14 78%);
       color: #f8fafc;
-      transition: opacity 0.35s ease, visibility 0.35s ease;
+      overflow: hidden;
+      transition: opacity 0.25s ease, visibility 0.25s ease;
     }
 
     .preloader.is-hidden {
@@ -50,35 +50,95 @@
       pointer-events: none;
     }
 
+    /* Canvas full-screen efek titik neon & garis jaring interaktif */
+    .particle-canvas {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      display: block;
+      z-index: 1;
+      touch-action: none;
+    }
+
+    /* Kartu kaca tengah (glassmorphism) di atas Particle Network */
+    .preloader-card {
+      position: relative;
+      z-index: 2;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 9px;
+      padding: 16px 26px;
+      margin: 0 20px;
+      border-radius: 16px;
+      background: rgba(13, 17, 24, 0.72);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      border: 1px solid rgba(56, 189, 248, 0.4);
+      box-shadow: 0 14px 36px rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.06);
+      text-align: center;
+      pointer-events: none;
+    }
+
+    .preloader-brand-row {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+    }
+
+    .preloader-brand-icon {
+      font-size: 17px;
+      line-height: 1;
+      filter: drop-shadow(0 0 8px rgba(0, 255, 170, 0.55));
+    }
+
+    .preloader-brand-name {
+      font-size: 16px;
+      font-weight: 800;
+      letter-spacing: 0.3px;
+      color: #ffffff;
+    }
+
+    .preloader-spinner-row {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+    }
+
     .spinner {
-      width: 42px;
-      height: 42px;
+      width: 15px;
+      height: 15px;
       border-radius: 9999px;
-      border: 3px solid rgba(0, 255, 170, 0.18);
+      border: 2px solid rgba(56, 189, 248, 0.25);
       border-top-color: #00ffaa;
-      box-shadow: 0 0 18px rgba(0, 255, 170, 0.25);
-      animation: spin 0.85s linear infinite;
+      box-shadow: 0 0 10px rgba(0, 255, 170, 0.32);
+      animation: spin 0.75s linear infinite;
+      flex-shrink: 0;
     }
 
     .loading-text {
-      font-size: 13px;
-      letter-spacing: 0.4px;
-      color: #cbd5e1;
+      font-size: 12.5px;
+      font-weight: 600;
+      letter-spacing: 0.3px;
+      color: #7dd3fc;
     }
 
     /* Panel fallback jika koneksi lambat atau gagal muat */
     .fallback-box {
       display: none;
+      position: relative;
+      z-index: 2;
       max-width: 340px;
       margin: 0 20px;
       padding: 20px;
       border-radius: 16px;
-      background: rgba(21, 27, 38, 0.85);
+      background: rgba(13, 17, 24, 0.85);
       backdrop-filter: blur(12px);
       -webkit-backdrop-filter: blur(12px);
-      border: 1px solid rgba(0, 255, 170, 0.28);
+      border: 1px solid rgba(0, 255, 170, 0.32);
       text-align: center;
-      box-shadow: 0 16px 36px rgba(0, 0, 0, 0.45);
+      box-shadow: 0 16px 36px rgba(0, 0, 0, 0.5);
     }
 
     .fallback-box.is-visible {
@@ -530,10 +590,20 @@
   </style>
 </head>
 <body>
-  <!-- Layar preloader awal -->
+  <!-- Layar preloader awal dengan latar belakang Particle Network interaktif -->
   <div id="preloader" class="preloader" aria-live="polite">
-    <div id="spinner" class="spinner"></div>
-    <div id="loadingText" class="loading-text">Memuat aplikasi...</div>
+    <canvas id="particleCanvas" class="particle-canvas" aria-hidden="true"></canvas>
+
+    <div id="loadingCard" class="preloader-card">
+      <div class="preloader-brand-row">
+        <span class="preloader-brand-icon" aria-hidden="true">⚡</span>
+        <span class="preloader-brand-name">PT. Petir</span>
+      </div>
+      <div class="preloader-spinner-row">
+        <span id="spinner" class="spinner" aria-hidden="true"></span>
+        <span id="loadingText" class="loading-text">Memuat aplikasi...</span>
+      </div>
+    </div>
 
     <div id="fallbackBox" class="fallback-box" role="alert">
       <h2 class="fallback-title">Koneksi agak lambat</h2>
@@ -542,7 +612,7 @@
     </div>
   </div>
 
-  <!-- Iframe utama Google Apps Script -->
+  <!-- Iframe utama Google Apps Script (langsung dimuat paralel tanpa jeda) -->
   <iframe
     id="appFrame"
     class="app-frame"
@@ -614,16 +684,324 @@
   <script>
     (function () {
       /* ----------------------------------------------------------------------
-         1. PRELOADER & WATCHDOG IFRAME GOOGLE APPS SCRIPT
+         1. PARTICLE NETWORK INTERAKTIF (RINGAN, TANPA LIBRARY & AUTO-STOP)
          ---------------------------------------------------------------------- */
       var iframeEl = document.getElementById("appFrame");
       var preloaderEl = document.getElementById("preloader");
+      var loadingCardEl = document.getElementById("loadingCard");
       var spinnerEl = document.getElementById("spinner");
       var loadingTextEl = document.getElementById("loadingText");
       var fallbackBoxEl = document.getElementById("fallbackBox");
       var reloadBtnEl = document.getElementById("reloadBtn");
+      var particleCanvas = document.getElementById("particleCanvas");
       var timeoutId = null;
 
+      var particleCtx = null;
+      try {
+        if (particleCanvas && particleCanvas.getContext) {
+          particleCtx = particleCanvas.getContext("2d");
+        }
+      } catch (err) {
+        particleCtx = null;
+      }
+
+      var particlePts = [];
+      var particleWidth = 0;
+      var particleHeight = 0;
+      var particleLinkDist = 115;
+      var particleLinkDistSq = particleLinkDist * particleLinkDist;
+      var particlePointerDist = 140;
+      var particlePointerDistSq = particlePointerDist * particlePointerDist;
+      var particleRafId = null;
+      var particleStopTimer = null;
+      var isParticleRunning = false;
+      var particleEventsBound = false;
+      var particlePointer = { x: 0, y: 0, active: false };
+
+      // Helper listener pasif agar respons sentuhan HP tidak tersendat
+      function addPassiveListener(target, evtName, handler) {
+        if (!target || typeof target.addEventListener !== "function") return;
+        try {
+          target.addEventListener(evtName, handler, { passive: true });
+        } catch (err) {
+          target.addEventListener(evtName, handler, false);
+        }
+      }
+
+      function computeParticleParams(w, h) {
+        var area = w * h;
+        var count;
+        if (w < 640) {
+          count = Math.min(28, Math.max(20, Math.round(area / 14000)));
+          particleLinkDist = 100;
+          particlePointerDist = 125;
+        } else if (w < 1024) {
+          count = Math.min(38, Math.max(28, Math.round(area / 20000)));
+          particleLinkDist = 115;
+          particlePointerDist = 140;
+        } else {
+          count = Math.min(54, Math.max(36, Math.round(area / 28000)));
+          particleLinkDist = 135;
+          particlePointerDist = 165;
+        }
+        particleLinkDistSq = particleLinkDist * particleLinkDist;
+        particlePointerDistSq = particlePointerDist * particlePointerDist;
+        return count;
+      }
+
+      function seedParticles(targetCount) {
+        particlePts = [];
+        for (var i = 0; i < targetCount; i++) {
+          particlePts.push({
+            x: Math.random() * particleWidth,
+            y: Math.random() * particleHeight,
+            vx: (Math.random() - 0.5) * 0.85,
+            vy: (Math.random() - 0.5) * 0.85,
+            r: 1.6 + Math.random() * 1.1,
+            color: (i % 4 === 0) ? "#00ffaa" : "#38bdf8"
+          });
+        }
+      }
+
+      function resizeParticleCanvas() {
+        if (!particleCanvas || !particleCtx) return;
+        var w = Math.max(window.innerWidth || 0, 1);
+        var h = Math.max(window.innerHeight || 0, 1);
+        var dpr = Math.min(window.devicePixelRatio || 1, 2);
+
+        particleWidth = w;
+        particleHeight = h;
+        particleCanvas.width = Math.floor(w * dpr);
+        particleCanvas.height = Math.floor(h * dpr);
+        particleCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+        var targetCount = computeParticleParams(w, h);
+        if (particlePts.length === 0) {
+          seedParticles(targetCount);
+        } else {
+          // Pertahankan titik yang ada agar tidak berkedip saat rotasi layar
+          for (var i = 0; i < particlePts.length; i++) {
+            if (particlePts[i].x > w) particlePts[i].x = w;
+            if (particlePts[i].y > h) particlePts[i].y = h;
+          }
+          while (particlePts.length < targetCount) {
+            particlePts.push({
+              x: Math.random() * w,
+              y: Math.random() * h,
+              vx: (Math.random() - 0.5) * 0.85,
+              vy: (Math.random() - 0.5) * 0.85,
+              r: 1.6 + Math.random() * 1.1,
+              color: (particlePts.length % 4 === 0) ? "#00ffaa" : "#38bdf8"
+            });
+          }
+          if (particlePts.length > targetCount) {
+            particlePts.length = targetCount;
+          }
+        }
+      }
+
+      function drawParticlesFrame(advanceMotion) {
+        if (!particleCtx) return;
+        var w = particleWidth;
+        var h = particleHeight;
+        var pts = particlePts;
+        var len = pts.length;
+        var i, j, p, q, dx, dy, distSq, dist, alpha;
+
+        particleCtx.clearRect(0, 0, w, h);
+        particleCtx.lineWidth = 1;
+
+        for (i = 0; i < len; i++) {
+          p = pts[i];
+          if (advanceMotion) {
+            p.x += p.vx;
+            p.y += p.vy;
+
+            if (p.x <= 0) {
+              p.x = 0;
+              p.vx = Math.abs(p.vx);
+            } else if (p.x >= w) {
+              p.x = w;
+              p.vx = -Math.abs(p.vx);
+            }
+            if (p.y <= 0) {
+              p.y = 0;
+              p.vy = Math.abs(p.vy);
+            } else if (p.y >= h) {
+              p.y = h;
+              p.vy = -Math.abs(p.vy);
+            }
+          }
+
+          // Hubungkan garis jaring hijau neon antar titik yang berdekatan (gunakan kuadrat jarak agar ringan)
+          for (j = i + 1; j < len; j++) {
+            q = pts[j];
+            dx = p.x - q.x;
+            dy = p.y - q.y;
+            distSq = dx * dx + dy * dy;
+            if (distSq < particleLinkDistSq) {
+              alpha = (1 - Math.sqrt(distSq) / particleLinkDist) * 0.55;
+              particleCtx.strokeStyle = "rgba(16, 185, 129, " + alpha.toFixed(3) + ")";
+              particleCtx.beginPath();
+              particleCtx.moveTo(p.x, p.y);
+              particleCtx.lineTo(q.x, q.y);
+              particleCtx.stroke();
+            }
+          }
+
+          // Interaksi kursor mouse / sentuhan HP: sambungkan garis cyan & tarikan halus
+          if (particlePointer.active) {
+            dx = p.x - particlePointer.x;
+            dy = p.y - particlePointer.y;
+            distSq = dx * dx + dy * dy;
+            if (distSq < particlePointerDistSq) {
+              dist = Math.sqrt(distSq);
+              alpha = (1 - dist / particlePointerDist) * 0.72;
+              particleCtx.strokeStyle = "rgba(56, 189, 248, " + alpha.toFixed(3) + ")";
+              particleCtx.beginPath();
+              particleCtx.moveTo(p.x, p.y);
+              particleCtx.lineTo(particlePointer.x, particlePointer.y);
+              particleCtx.stroke();
+
+              if (advanceMotion && dist > 26) {
+                p.x -= (dx / dist) * 0.14;
+                p.y -= (dy / dist) * 0.14;
+              }
+            }
+          }
+
+          // Gambar titik neon
+          particleCtx.fillStyle = p.color;
+          particleCtx.beginPath();
+          particleCtx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+          particleCtx.fill();
+        }
+
+        // Titik halo kecil pada posisi kursor / jari aktif
+        if (particlePointer.active) {
+          particleCtx.fillStyle = "rgba(56, 189, 248, 0.85)";
+          particleCtx.beginPath();
+          particleCtx.arc(particlePointer.x, particlePointer.y, 2.6, 0, Math.PI * 2);
+          particleCtx.fill();
+        }
+      }
+
+      function animateParticles() {
+        if (!isParticleRunning || document.hidden) {
+          particleRafId = null;
+          return;
+        }
+        drawParticlesFrame(true);
+        particleRafId = window.requestAnimationFrame(animateParticles);
+      }
+
+      function bindParticleEventsOnce() {
+        if (particleEventsBound || !preloaderEl) return;
+        particleEventsBound = true;
+
+        addPassiveListener(window, "resize", function () {
+          if (!preloaderEl || preloaderEl.classList.contains("is-hidden")) return;
+          resizeParticleCanvas();
+          if (!particleRafId) drawParticlesFrame(false);
+        });
+
+        addPassiveListener(preloaderEl, "mousemove", function (evt) {
+          if (!isParticleRunning) return;
+          particlePointer.x = evt.clientX;
+          particlePointer.y = evt.clientY;
+          particlePointer.active = true;
+        });
+
+        addPassiveListener(preloaderEl, "mouseleave", function () {
+          particlePointer.active = false;
+        });
+
+        addPassiveListener(preloaderEl, "touchstart", function (evt) {
+          if (!isParticleRunning || !evt.touches || evt.touches.length === 0) return;
+          particlePointer.x = evt.touches[0].clientX;
+          particlePointer.y = evt.touches[0].clientY;
+          particlePointer.active = true;
+        });
+
+        addPassiveListener(preloaderEl, "touchmove", function (evt) {
+          if (!isParticleRunning || !evt.touches || evt.touches.length === 0) return;
+          particlePointer.x = evt.touches[0].clientX;
+          particlePointer.y = evt.touches[0].clientY;
+          particlePointer.active = true;
+        });
+
+        addPassiveListener(preloaderEl, "touchend", function () {
+          particlePointer.active = false;
+        });
+
+        addPassiveListener(document, "visibilitychange", function () {
+          if (!isParticleRunning) return;
+          if (document.hidden) {
+            if (particleRafId) {
+              window.cancelAnimationFrame(particleRafId);
+              particleRafId = null;
+            }
+          } else if (!particleRafId && typeof window.requestAnimationFrame === "function") {
+            particleRafId = window.requestAnimationFrame(animateParticles);
+          }
+        });
+      }
+
+      function stopParticleNetworkNow() {
+        if (particleStopTimer) {
+          clearTimeout(particleStopTimer);
+          particleStopTimer = null;
+        }
+        isParticleRunning = false;
+        particlePointer.active = false;
+        if (particleRafId) {
+          window.cancelAnimationFrame(particleRafId);
+          particleRafId = null;
+        }
+      }
+
+      function scheduleStopParticleNetwork() {
+        if (particleStopTimer) {
+          clearTimeout(particleStopTimer);
+        }
+        // Hentikan loop animasi segera setelah transisi fade-out 0.25s selesai agar hemat CPU/baterai
+        particleStopTimer = setTimeout(function () {
+          stopParticleNetworkNow();
+        }, 280);
+      }
+
+      function startParticleNetwork() {
+        if (!particleCanvas || !particleCtx) return;
+        if (particleStopTimer) {
+          clearTimeout(particleStopTimer);
+          particleStopTimer = null;
+        }
+        bindParticleEventsOnce();
+        resizeParticleCanvas();
+
+        var reduceMotion = false;
+        try {
+          reduceMotion = !!(window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches);
+        } catch (err) {}
+
+        if (reduceMotion || typeof window.requestAnimationFrame !== "function") {
+          isParticleRunning = false;
+          drawParticlesFrame(false);
+          return;
+        }
+
+        if (particleRafId) {
+          window.cancelAnimationFrame(particleRafId);
+          particleRafId = null;
+        }
+        isParticleRunning = true;
+        drawParticlesFrame(true);
+        particleRafId = window.requestAnimationFrame(animateParticles);
+      }
+
+      /* ----------------------------------------------------------------------
+         1B. WATCHDOG IFRAME GOOGLE APPS SCRIPT (TANPA JEDA BUATAN)
+         ---------------------------------------------------------------------- */
       function hidePreloader() {
         if (timeoutId) {
           clearTimeout(timeoutId);
@@ -632,9 +1010,13 @@
         if (preloaderEl) {
           preloaderEl.className = "preloader is-hidden";
         }
+        scheduleStopParticleNetwork();
       }
 
       function showFallback() {
+        if (loadingCardEl) {
+          loadingCardEl.style.display = "none";
+        }
         if (spinnerEl) {
           spinnerEl.style.display = "none";
         }
@@ -650,11 +1032,14 @@
         if (timeoutId) {
           clearTimeout(timeoutId);
         }
+        if (loadingCardEl) {
+          loadingCardEl.style.display = "flex";
+        }
         if (spinnerEl) {
-          spinnerEl.style.display = "block";
+          spinnerEl.style.display = "inline-block";
         }
         if (loadingTextEl) {
-          loadingTextEl.style.display = "block";
+          loadingTextEl.style.display = "inline";
         }
         if (fallbackBoxEl) {
           fallbackBoxEl.className = "fallback-box";
@@ -662,6 +1047,8 @@
         if (preloaderEl) {
           preloaderEl.className = "preloader";
         }
+
+        startParticleNetwork();
 
         timeoutId = setTimeout(function () {
           showFallback();
@@ -1427,6 +1814,7 @@
       });
 
       window.addEventListener("pagehide", function () {
+        stopParticleNetworkNow();
         stopActiveStream();
       });
 
